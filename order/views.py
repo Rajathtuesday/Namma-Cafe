@@ -1,34 +1,12 @@
-from django.db.models import Q ,F ,Sum
+from django.db.models import F, Q, Sum
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.html import escape 
+from django.utils.html import escape
 
 from .forms import OrderForm
 from .models import Dish, Order
-
-DISHES = {
-    1: {"name": "Masala Dosa", "price": 55 ,"veg": True ,
-        "tags":["crispy", "bestseller"],
-        "about":"A thin, crispy pancake made from fermented rice and lentil batter, filled with a spicy potato mixture."},
-    
-    2: {"name": "Filter Coffee", "price": 30, "veg": True,
-        "tags":["hot", "energizing"],
-        "about":"A strong, aromatic coffee made by brewing finely ground coffee beans with hot water, served with milk and sugar."},
-    
-    3: {"name": "Idli Vada", "price": 60, "veg": True,
-        "tags":["soft", "traditional"],
-        "about":"A soft, fluffy rice cake made from fermented rice and lentil batter, served with sambar and chutney."},
-    
-    4: {"name": "Pongal", "price": 70, "veg": True,
-        "tags":["warm", "comforting"],
-        "about":"A warm, comforting dish made from rice and moong dal, cooked with spices and served with ghee."},
-    
-    5: {"name": "Chicken Biryani", "price": 160, "veg": False,
-        "tags":["spicy", "flavorful"],
-        "about":"A flavorful rice dish made with basmati rice, marinated chicken, and a blend of aromatic spices, cooked together to perfection."}, 
-}
 
 HOURS ={
     "Monday to Friday": "9:00 AM to 10:00 PM",
@@ -53,7 +31,7 @@ def hello(request):
 
 
 def menu_page(request):
-    dishes = Dish.objects.filter(is_available=True)
+    dishes = Dish.objects.filter(is_available=True).select_related("category")
     q = request.GET.get("q" ,"").strip()
     if q:
         dishes = dishes.filter(Q(name__icontains=q) | Q(tags__icontains=q) | Q(about__icontains=q))
@@ -66,7 +44,7 @@ def menu_page(request):
     if sort not in ("price" ,"-price" ,"name"):
         sort ="price"
     
-    dishes = dishes.order_by(sort)
+    dishes = dishes.order_by("category__position", sort)
     return render(request ,"order/menu.html",{"dishes" : dishes,"q" : q ,"veg":request.GET.get("veg") , "max_price" : max_price})
 
 
