@@ -3,6 +3,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape 
 
 from .forms import OrderForm
 from .models import Dish, Order
@@ -48,7 +49,7 @@ def dish(request, dish_id):
 
 def hello(request):
     name = request.GET.get("name", "guest")
-    return HttpResponse(f"Hello, {name}! You sent a {request.method} request to {request.path}")
+    return HttpResponse(f"Hello, {escape(name)}! You sent a {request.method} request to {request.path}")
 
 
 def menu_page(request):
@@ -86,7 +87,7 @@ def bill(request,dish_id, qty ):
     return render(request ,"order/bill.html", {"dish": dish, "qty": qty, "total": total})
 
 def shout(request ,word):
-    return HttpResponse(f"<h1>Shout</h1><p>{word}</p>")
+    return HttpResponse(f"<h1>Shout</h1><p>{escape(word)}</p>")
 
 def order_page(request):
     if request.method == "POST":
