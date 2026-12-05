@@ -11,6 +11,20 @@ admin.site.register(Category)
 admin.site.register(Tag)
 
 
+class DishInline(admin.TabularInline):
+    model =Dish
+    fields =["name","price","is_available"]
+    extra =0
+    
+
+@admin.register(Category)
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display =["name","position"]
+    ordering = ["position","name"]
+    inlines =[DishInline]
+
 @admin.register(Dish)
 class DishAdmin(admin.ModelAdmin):
     list_display =["name", "category", "price", "veg", "is_available" , "times_ordered"]
