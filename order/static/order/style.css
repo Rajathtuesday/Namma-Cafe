@@ -1,0 +1,44 @@
+body {
+    margin:0;
+    font-family:  sans-serif;
+    background-color: #fff8ef;
+    color: #2b1d12;
+}
+.top{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: #b5532b;
+}
+.top a{
+    color:white;
+    text-decoration: none;
+}
+.top nav a{
+    margin-left: 20px;
+}
+
+.brand{
+    display: flex;
+    align-items: center;
+    gap:8px;
+    font-size: 22px;
+    font-weight: bold;
+}
+main{
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 0 24px;
+    font-weight: bold;
+
+}
+.muted {
+    color: #6f777e;
+}
+footer{
+    text-align: center;
+    padding: 20px 0;
+    font-size: 14px;
+    color: #6f777e;
+}

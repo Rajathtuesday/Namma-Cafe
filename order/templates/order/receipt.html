@@ -1,0 +1,19 @@
+{% extends "order/base.html" %}
+
+{% block title %}
+    Receipt | {{ block.super }}
+{% endblock %}
+
+{% block content %}
+<h1>Receipt</h1>
+<p>Thank you for your order! , {{order.customer_name}}!</p>
+<p>Order ID: {{ order.id }}</p>
+<p>Dish: {{ order.dish.name }}</p>
+<p>Price: {{ order.dish.price | floatformat:2 }}</p>
+<p>{% if order.parcel %} paked to take away {% else %} Dine in {% endif %}</p>
+<p>Quantity: {{ order.quantity }}</p>
+<p>Total Price: {{ order.total | floatformat:2 }}</p>
+<p class="text-muted"> {% if order.parcel %} Packed as Take away {% else %} Dine in {% endif %}</p>
+<p class ="text-muted">Order Date: {{ order.created_at  | date:"d M Y ,h:i A" }}</p>
+<p> <a href="{% url 'menu' %}">Back to menu</a></p>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "order/base.html" %}
+
+{%block title%}Services | {{ block.super }}{% endblock %}
+
+{% block content %}
+<h1>Our Services</h1>
+<ul>
+    {% for i in services %}
+    <li>{{ i }}</li>
+    {% endfor %}
+</ul>
+{% endblock %}

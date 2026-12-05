@@ -1,0 +1,40 @@
+{% extends 'order/base.html' %}
+
+{% block title %}Orders | {{ block.super }}{% endblock %}
+
+{% block content %}
+<h1>Today's Orders</h1>
+{% if orders %}
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Name</th>
+                <th>Dish</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.dish.name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>{{ order.total | floatformat:2 }}</td>
+                    <td>{{ order.created_at | date:"d M Y ,h:i A" }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Totals</h2>
+    <p>Total Plates: {{ totals.plates }}</p>
+    <p>Total Money: {{ totals.money  | floatformat:2 }}</p>
+
+{% else %}
+    <p>No orders found for today.</p>
+{% endif %}
+{% endblock %}

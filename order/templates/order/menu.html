@@ -1,0 +1,29 @@
+{% extends "order/base.html" %}
+
+{% block title %}Menu | {{ block.super }}{% endblock %}
+
+{% block content %}
+  <h1>Our menu</h1>
+  <form method="get" class="search">
+    <input name ="q" values="{{q}}" placeholder="dosa , spicy , etc" >
+      <label><input type="checkbox" name="veg" value="1" {% if veg %}checked{% endif %}> Veg only</label>
+    <input name="max" value="{{max_price}}" placeholder="Max price" size="8">
+    <button type="submit">Search</button>
+    <a href="{% url 'menu' %}">Clear</a>
+  </form> 
+
+
+    <p class="muted">{{ dishes|length }} dish{{ dishes|length|pluralize:"es" }} today</p>
+  <ul>
+    {%for dish in dishes%}
+      <li>{{dish.id }}. <a href="{%url 'dish' dish.id %}">{{ dish.name }} - {{ dish.price|floatformat:2 }}</a>
+        {% if dish.veg %}(veg){% else %}(non-veg){% endif %}
+        <br><small>{{ dish.tags }}</small>
+        <br><small> {{ dish.about | truncatewords:10 }}...</small>
+      </li>
+      {% empty %}
+      <li>No dishes found. Try another search.</li>
+
+    {% endfor%}
+  </ul>
+{% endblock %}
