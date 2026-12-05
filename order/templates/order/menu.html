@@ -21,8 +21,11 @@
         {% for dish in group.list %}
           <li>{{dish.id }}. <a href="{%url 'dish' dish.id %}">{{ dish.name }} - {{ dish.price|floatformat:2 }}</a>
             {% if dish.veg %}(veg){% else %}(non-veg){% endif %}
-            <br><small>{{ dish.tags }}</small>
-        <br><small> {{ dish.about | truncatewords:10 }}...</small>
+            <br>
+            {% for tag in dish.tags.all %}
+            <a href="{%  url 'tag' tag.name %}" ><small> # {{ tag.name }}</small></a>
+            {% endfor %}
+
       </li>
       {% endfor %}
       {% empty %}

@@ -1,0 +1,17 @@
+{% extends "order/base.html" %}
+
+{% block title %}{{ tag.name }} | {{ block.super }}{% endblock %}
+
+{% block content %}
+  <h1>Dishes tagged "{{ tag.name }}"</h1>
+  <ul>
+    {% for dish in dishes %}
+      <li><a href="{% url 'dish' dish.id %}">{{ dish.name }}</a> -{{ dish.price|floatformat:2 }}
+      ({{ dish.category.name|default:"Other" }})
+      </li>
+      {% empty %}
+      <li>No dishes found.</li>
+    {% endfor %}
+  </ul>
+  <p><a href ="{% url 'menu' %}">Back to menu</a></p>
+{% endblock %}

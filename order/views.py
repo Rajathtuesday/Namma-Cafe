@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.utils.html import escape
 
 from .forms import OrderForm
-from .models import Dish, Order
+from .models import Dish, Order, Tag, Category
 
 HOURS ={
     "Monday to Friday": "9:00 AM to 10:00 PM",
@@ -31,10 +31,10 @@ def hello(request):
 
 
 def menu_page(request):
-    dishes = Dish.objects.filter(is_available=True).select_related("category")
+    dishes = Dish.objects.filter(is_available=True).select_related("category").prefetch_related("tags")
     q = request.GET.get("q" ,"").strip()
     if q:
-        dishes = dishes.filter(Q(name__icontains=q) | Q(tags__icontains=q) | Q(about__icontains=q))
+        dishes = dishes.filter(Q(name__icontains=q) | Q(tags__name__icontains=q)).distinct()
     if request.GET.get("veg"):
         dishes = dishes.filter(veg=True)
     max_price = request.GET.get("max", "").strip()
@@ -47,6 +47,11 @@ def menu_page(request):
     dishes = dishes.order_by("category__position", sort)
     return render(request ,"order/menu.html",{"dishes" : dishes,"q" : q ,"veg":request.GET.get("veg") , "max_price" : max_price})
 
+
+def tag_dishes(request, name):
+    tag= get_object_or_404(Tag, name=name)
+    dishes = tag.dishes.filter(is_available=True).select_related("category")
+    return render(request ,"order/tag.html", {"tag": tag, "dishes": dishes})
 
 def hello_name(request ,name ):
     # return HttpResponse(f"Hello {name} ! welcome to Namma Cafe!")

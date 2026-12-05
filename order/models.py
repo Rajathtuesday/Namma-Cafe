@@ -2,6 +2,14 @@ from django.db import models
 
 # Create your models here.
 
+class Tag(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    
+    class Meta:
+        ordering = ["name"] 
+
+    def __str__(self):
+        return self.name
 class Category(models.Model):
     name = models.CharField(max_length=50 , unique=True)
     position = models.PositiveIntegerField(default=0)
@@ -17,7 +25,7 @@ class Dish(models.Model):
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=6, decimal_places=2)
     veg = models.BooleanField(default=True)
-    tags = models.CharField(max_length=200, blank=True)
+    tags= models.ManyToManyField(Tag, blank=True, related_name="dishes")
     about = models.TextField(blank=True)
     is_available = models.BooleanField(default=True)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="dishes",null =True, blank=True)

@@ -15,6 +15,7 @@ urlpatterns = [
     path("order/", views.order_page, name="order"),
     path("order/<int:order_id>/receipt/", views.receipt, name="receipt"),
     path("orders/",views.order_list,name="order_list"),
+    path("tag/<str:name>/", views.tag_dishes, name="tag"),
 ]
 
 
