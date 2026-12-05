@@ -7,7 +7,6 @@ from .models import Category, Dish, Order, Tag
 
 
 
-admin.site.register(Category)
 admin.site.register(Tag)
 
 
@@ -17,7 +16,6 @@ class DishInline(admin.TabularInline):
     extra =0
     
 
-@admin.register(Category)
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -66,3 +64,8 @@ class OrderAdmin(admin.ModelAdmin):
     list_select_related = ["dish"]
     autocomplete_fields = ["dish"]
     readonly_fields = ["created_at"]
+    
+    
+admin.site.site_header = "Namma Cafe Office"
+admin.site.site_title = "Namma Cafe Office"
+admin.site.index_title = "What do you want to change?"
