@@ -1,13 +1,54 @@
 from django.contrib import admin
+from django.db.models import Count
 
-from .models import Dish, Order
+from .models import Category, Dish, Order, Tag
 
 # Register your models here.
 
 
-admin.site.register(Dish)
+
+admin.site.register(Category)
+admin.site.register(Tag)
 
 
+@admin.register(Dish)
+class DishAdmin(admin.ModelAdmin):
+    list_display =["name", "category", "price", "veg", "is_available" , "times_ordered"]
+    ordering = ["category__position", "name"]
+    list_filter = ["category", "veg", "is_available" ,"tags"]
+    search_fields = ["name",  "tags__name"]
+    list_editable= ["price",  "is_available"]
+    filter_horizontal =["tags"]
+    fieldsets=[
+        ("The dish" ,{"fields" : ["name","category","price"]}),
+        ("On the Menu" ,{"fields" : ["veg","is_available","tags"]}),
+        ("About",{"fields":["about"] , "classes":["collapse"]})
+    ]
+    actions =["sold_out","back_on"]
+    
+    def get_queryset(self,request):
+        return super().get_queryset(request).select_related("category").annotate(order_count=Count("order"))
+    
+    @admin.display(description="Orders", ordering="order_count")
+    def times_ordered(self,obj):
+        return obj.order_count
+    
+    
+    @admin.action(description="Sold out for the today")
+    def sold_out(self , request, queryset):
+        count =queryset.update(is_available=False)
+        self.message_user(request, f"{count} dish(es) marked as sold out.")
+
+    @admin.action(description="Back on the menu")
+    def back_on(self , request, queryset):
+        count =queryset.update(is_available=True)
+        self.message_user(request, f"{count} dish(es) marked as back on the menu.")
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display=["customer_name", "dish", "quantity", "parcel" , "total" , "created_at"]
+    list_display =["customer_name","dish","quantity","parcel", "total" , "created_at"]
+    list_filter=["parcel","dish__category","created_at"]
+    search_fields =["customer_name","dish__name"]
+    date_hierarchy = "created_at"
+    list_select_related = ["dish"]
+    autocomplete_fields = ["dish"]
+    readonly_fields = ["created_at"]

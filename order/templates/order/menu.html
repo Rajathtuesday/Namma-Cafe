@@ -17,7 +17,7 @@
     {% regroup dishes by category as groups %}
     {% for group in groups %}
       <h2>{{ group.grouper | default:"Other" }}</h2>
-      <ul>
+      
         {% for dish in group.list %}
           <li>{{dish.id }}. <a href="{%url 'dish' dish.id %}">{{ dish.name }} - {{ dish.price|floatformat:2 }}</a>
             {% if dish.veg %}(veg){% else %}(non-veg){% endif %}
