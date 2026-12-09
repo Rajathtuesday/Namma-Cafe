@@ -1,0 +1,12 @@
+{% extends "order/base.html" %}
+
+{% block title %} Sign up | {{ block.super}} {% endblock %}
+
+{% block content %}
+<h1>Make an account</h1>
+<form method = "post">
+    {%csrf_token%}
+    {{ form.as_p }}
+    <button type="submit">Sign UP</button>
+</form>
+{% endblock %}
