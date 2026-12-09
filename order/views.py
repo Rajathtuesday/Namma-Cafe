@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.db.models import F, Q, Sum
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -6,7 +7,7 @@ from django.utils import timezone
 from django.utils.html import escape
 
 from .forms import OrderForm
-from .models import Dish, Order, Tag, Category
+from .models import Category, Dish, Order, Tag
 
 HOURS ={
     "Monday to Friday": "9:00 AM to 10:00 PM",
@@ -88,7 +89,7 @@ def receipt(request , order_id):
     order= get_object_or_404(Order, id=order_id)
     return render(request, "order/receipt.html", {"order": order})
 
-
+@login_required 
 def order_list(request):
     today= timezone.localdate()
     orders = (Order.objects.filter(created_at__date=today)

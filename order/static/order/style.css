@@ -18,6 +18,10 @@ body {
 .top nav a{
     margin-left: 20px;
 }
+.top nav span{
+    margin-right: 20px;
+    color : #ffe9d6;
+}
 
 .brand{
     display: flex;
