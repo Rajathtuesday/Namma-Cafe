@@ -14,8 +14,9 @@ class Category(models.Model):
     name = models.CharField(max_length=50 , unique=True)
     position = models.PositiveIntegerField(default=0)
 
-    class Meta:verbose_name_plural= "Categories"
-    ordering= ["position" ,"name"]
+    class Meta:
+        verbose_name_plural = "Categories"
+        ordering = ["position", "name"]
 
     def __str__(self):
         return self.name

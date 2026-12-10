@@ -32,7 +32,7 @@ class DishAdmin(admin.ModelAdmin):
     list_editable= ["price",  "is_available"]
     filter_horizontal =["tags"]
     fieldsets=[
-        ("The dish" ,{"fields" : ["name","category","price"]}),
+        ("The dish" ,{"fields" : ["name","category","price","photo"]}),
         ("On the Menu" ,{"fields" : ["veg","is_available","tags"]}),
         ("About",{"fields":["about"] , "classes":["collapse"]})
     ]
