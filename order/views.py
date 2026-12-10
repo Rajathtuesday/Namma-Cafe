@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
+from django.views.decorators.http import require_POST
 
 from .forms import OrderForm
 from .models import Category, Dish, Order, Tag
@@ -118,4 +119,18 @@ def order_list(request):
     return render(request,"order/order_list.html" ,{"orders" :orders , "totals": totals})
 
 
-    
+
+@require_POST
+def add_to_cart(request,dish_id):
+    dish= get_object_or_404(Dish, id=dish_id , is_available=True)
+    cart = request.session.setdefault("cart",{})
+    cart[str(dish.id)] = cart.get(str(dish.id),0)+1
+    request.session["cart"] =cart
+    messages.success(request,f"Added {dish.name} to your cart ")
+    return redirect("menu")
+
+def cart_page(request):
+    cart = request.session.get("cart",{})
+    dishes = Dish.objects.filter(id__in=cart.keys())
+    lines = [{"dish":d ,"quantity":cart[str(d.id)],"total": d.price * cart[str(d.id)]} for d in dishes]
+    grand = sum(line["total"] for line in lines );return render(request,"order/cart.html" ,{"lines" : lines,"grand":grand})

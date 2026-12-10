@@ -23,6 +23,10 @@
         <a href="{% url 'dish' dish.id %}"><strong>{{ dish.name }}</strong></a> - {{ dish.price|floatformat:2 }}
           <li>{{dish.id }}. <a href="{%url 'dish' dish.id %}">{{ dish.name }} - {{ dish.price|floatformat:2 }}</a>
             {% if dish.veg %}(veg){% else %}(non-veg){% endif %}
+            <form method ="post" action="{% url 'add_to_cart' dish.id %}" class="inline">
+              {% csrf_token %}
+              <button type="submit">Add to cart</button>
+            </form>
             <br>
             {% for tag in dish.tags.all %}
             <a href="{%  url 'tag' tag.name %}" ><small> # {{ tag.name }}</small></a>

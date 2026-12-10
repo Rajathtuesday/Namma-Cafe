@@ -1,0 +1,22 @@
+{% extends "order/base.html" %}
+
+{% block title %}Cart | {{ block.super }}{% endblock %}
+
+{% block content %}
+<h1> Your Cart</h1>
+{% if lines %}
+<table>
+    <tr><th>Dish</th><th>Quantity</th><th>Total</th></tr>
+    {% for line in lines %}
+    <tr>
+        <td>{{ line.dish.name }}</td>
+        <td>{{ line.quantity }}</td>
+        <td>Rs {{ line.total|floatformat:2 }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<p><strong>Grand Total: Rs {{ grand|floatformat:2 }}</strong></p>
+{% else %}
+<p>Your cart is empty. <a href="{% url 'menu' %}">Go to menu</a> to add dishes.</p>
+{% endif %}
+{% endblock %}
