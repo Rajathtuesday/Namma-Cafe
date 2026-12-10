@@ -131,3 +131,7 @@ MAILERS = {
 
 LOGIN_REDIRECT_URL ="menu"
 LOGOUT_REDIRECT_URL ="menu"
+
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

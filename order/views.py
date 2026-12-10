@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
@@ -95,6 +96,7 @@ def order_page(request):
         form = OrderForm(request.POST)
         if form.is_valid():
             order = form.save()
+            messages.success(request,f" Order {order.id} placed { order.quantity} X {order.dish.name}.")
             return redirect("receipt", order_id=order.id)
     
     else:
@@ -114,3 +116,6 @@ def order_list(request):
     totals = orders.aggregate(plates=Sum("quantity"), money=Sum(F("quantity") * F("dish__price")))
     
     return render(request,"order/order_list.html" ,{"orders" :orders , "totals": totals})
+
+
+    

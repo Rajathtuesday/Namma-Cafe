@@ -19,6 +19,8 @@
       <h2>{{ group.grouper | default:"Other" }}</h2>
       
         {% for dish in group.list %}
+        <li>{% if dish.photo %}<img src="{{ dish.photo.url }}" alt="{{ dish.name }}" width="100" height="100">{% endif %}</li>
+        <a href="{% url 'dish' dish.id %}"><strong>{{ dish.name }}</strong></a> - {{ dish.price|floatformat:2 }}
           <li>{{dish.id }}. <a href="{%url 'dish' dish.id %}">{{ dish.name }} - {{ dish.price|floatformat:2 }}</a>
             {% if dish.veg %}(veg){% else %}(non-veg){% endif %}
             <br>

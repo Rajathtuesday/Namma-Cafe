@@ -28,6 +28,7 @@ class Dish(models.Model):
     tags= models.ManyToManyField(Tag, blank=True, related_name="dishes")
     about = models.TextField(blank=True)
     is_available = models.BooleanField(default=True)
+    photo = models.ImageField(upload_to="dishes/", blank=True, null=True)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="dishes",null =True, blank=True)
     
 
