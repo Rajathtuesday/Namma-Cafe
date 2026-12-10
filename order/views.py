@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
-from django.db.models import F, Q, Sum
+from django.db import transaction
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -11,7 +12,7 @@ from django.utils.html import escape
 from django.views.decorators.http import require_POST
 
 from .forms import OrderForm
-from .models import Category, Dish, Order, Tag
+from .models import Category, Dish, Order, OrderItem, Tag
 
 HOURS ={
     "Monday to Friday": "9:00 AM to 10:00 PM",
@@ -113,9 +114,14 @@ def receipt(request , order_id):
 def order_list(request):
     today= timezone.localdate()
     orders = (Order.objects.filter(created_at__date=today)
-             .select_related("dish").order_by("-created_at"))
-    totals = orders.aggregate(plates=Sum("quantity"), money=Sum(F("quantity") * F("dish__price")))
-    
+             .select_related("dish").prefetch_related("items__dish").order_by("-created_at"))
+    # Sum("quantity") and F("quantity") * F("dish__price") only knew one-dish
+    # orders. Each order's own total() knows both kinds.
+    totals = {
+        "plates": sum(o.quantity or sum(i.quantity for i in o.items.all()) for o in orders),
+        "money": sum(o.total() for o in orders),
+    }
+
     return render(request,"order/order_list.html" ,{"orders" :orders , "totals": totals})
 
 
@@ -131,6 +137,40 @@ def add_to_cart(request,dish_id):
 
 def cart_page(request):
     cart = request.session.get("cart",{})
-    dishes = Dish.objects.filter(id__in=cart.keys())
+    # Only dishes still on the menu: one sold out since it was added is not
+    # shown and is not ordered.
+    dishes = Dish.objects.filter(id__in=cart.keys(), is_available=True)
     lines = [{"dish":d ,"quantity":cart[str(d.id)],"total": d.price * cart[str(d.id)]} for d in dishes]
-    grand = sum(line["total"] for line in lines );return render(request,"order/cart.html" ,{"lines" : lines,"grand":grand})
+    grand = sum(line["total"] for line in lines )
+    return render(request,"order/cart.html" ,{"lines" : lines,"grand":grand})
+
+
+@require_POST
+def remove_from_cart(request, dish_id):
+    cart = request.session.get("cart", {})
+    if cart.pop(str(dish_id), None) is not None:
+        request.session["cart"] = cart
+        messages.success(request, "Removed from your cart.")
+    return redirect("cart")
+
+
+@require_POST
+def checkout(request):
+    cart = request.session.get("cart", {})
+    dishes = list(Dish.objects.filter(id__in=cart.keys(), is_available=True))
+    if not dishes:
+        messages.warning(request, "Your cart is empty.")
+        return redirect("menu")
+    # The order and its items are written together: if anything fails
+    # halfway, none of it is kept. No order without its dishes.
+    with transaction.atomic():
+        order = Order.objects.create(
+            customer_name=(request.POST.get("name") or "guest").strip()[:50] or "guest",
+            parcel=bool(request.POST.get("parcel")),
+        )
+        for dish in dishes:
+            OrderItem.objects.create(order=order, dish=dish,
+                                     quantity=cart[str(dish.id)], price=dish.price)
+    del request.session["cart"]
+    messages.success(request, f"Order {order.id} placed. Thank you!")
+    return redirect("receipt", order_id=order.id)

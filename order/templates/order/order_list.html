@@ -21,8 +21,8 @@
                 <tr>
                     <td>{{ order.id }}</td>
                     <td>{{ order.customer_name }}</td>
-                    <td>{{ order.dish.name }}</td>
-                    <td>{{ order.quantity }}</td>
+                    <td>{% if order.dish %}{{ order.dish.name }}{% else %}{{ order.items.all|join:", " }}{% endif %}</td>
+                    <td>{{ order.quantity|default:"" }}</td>
                     <td>{{ order.total | floatformat:2 }}</td>
                     <td>{{ order.created_at | date:"d M Y ,h:i A" }}</td>
                 </tr>

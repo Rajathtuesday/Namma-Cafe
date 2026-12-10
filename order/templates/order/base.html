@@ -17,6 +17,7 @@
       <a href="{% url 'menu' %}">Menu</a>
       <a href="{% url 'about' %}">About</a>
       <a href="{% url 'order' %}">Order</a>
+      <a href="{% url 'cart' %}">Cart</a>
       <a href="{% url 'order_list' %}">Orders</a>
       {% if user.is_authenticated %}
       <span> Hi, {{ user.username }}!</span>

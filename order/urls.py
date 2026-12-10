@@ -19,6 +19,8 @@ urlpatterns = [
     path("tag/<str:name>/", views.tag_dishes, name="tag"),
     path("cart/",views.cart_page,name="cart"),
     path("cart/add/<int:dish_id>/",views.add_to_cart,name="add_to_cart"),
+    path("cart/remove/<int:dish_id>/",views.remove_from_cart,name="remove_from_cart"),
+    path("cart/checkout/",views.checkout,name="checkout"),
 ]
 
 

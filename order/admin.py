@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.db.models import Count
 
-from .models import Category, Dish, Order, Tag
+from .models import Category, Dish, Order, OrderItem, Tag
 
 # Register your models here.
 
@@ -39,7 +39,10 @@ class DishAdmin(admin.ModelAdmin):
     actions =["sold_out","back_on"]
     
     def get_queryset(self,request):
-        return super().get_queryset(request).select_related("category").annotate(order_count=Count("order"))
+        # One-dish orders point at the dish; cart orders reach it through
+        # their items. Two joins at once repeat rows, hence distinct=True.
+        return super().get_queryset(request).select_related("category").annotate(
+            order_count=Count("order", distinct=True) + Count("orderitem", distinct=True))
     
     @admin.display(description="Orders", ordering="order_count")
     def times_ordered(self,obj):
@@ -55,9 +58,26 @@ class DishAdmin(admin.ModelAdmin):
     def back_on(self , request, queryset):
         count =queryset.update(is_available=True)
         self.message_user(request, f"{count} dish(es) marked as back on the menu.")
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    fields = ["dish", "quantity", "price"]
+    autocomplete_fields = ["dish"]
+    extra = 0
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display =["customer_name","dish","quantity","parcel", "total" , "created_at"]
+    list_display =["customer_name","dishes","quantity","parcel", "total" , "created_at"]
+    inlines = [OrderItemInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("items__dish")
+
+    @admin.display(description="Dish")
+    def dishes(self, obj):
+        if obj.dish_id:
+            return obj.dish.name
+        return ", ".join(str(item) for item in obj.items.all())
     list_filter=["parcel","dish__category","created_at"]
     search_fields =["customer_name","dish__name"]
     date_hierarchy = "created_at"

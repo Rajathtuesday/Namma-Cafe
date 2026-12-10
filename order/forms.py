@@ -13,3 +13,7 @@ class OrderForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["dish"].queryset = Dish.objects.filter(is_available=True)
+        # The model lets dish and quantity be empty (a cart order has neither),
+        # but an order placed on this form still needs both.
+        self.fields["dish"].required = True
+        self.fields["quantity"].required = True

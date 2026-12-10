@@ -6,16 +6,31 @@
 <h1> Your Cart</h1>
 {% if lines %}
 <table>
-    <tr><th>Dish</th><th>Quantity</th><th>Total</th></tr>
+    <tr><th>Dish</th><th>Quantity</th><th>Total</th><th></th></tr>
     {% for line in lines %}
     <tr>
         <td>{{ line.dish.name }}</td>
         <td>{{ line.quantity }}</td>
         <td>Rs {{ line.total|floatformat:2 }}</td>
+        <td>
+            <form method="post" action="{% url 'remove_from_cart' line.dish.id %}">
+                {% csrf_token %}
+                <button type="submit">Remove</button>
+            </form>
+        </td>
     </tr>
     {% endfor %}
 </table>
 <p><strong>Grand Total: Rs {{ grand|floatformat:2 }}</strong></p>
+
+<form method="post" action="{% url 'checkout' %}">
+    {% csrf_token %}
+    <p>
+        <input name="name" value="{{ user.username }}" placeholder="Your name" maxlength="50" required>
+        <label><input type="checkbox" name="parcel"> Parcel</label>
+        <button type="submit">Place the order</button>
+    </p>
+</form>
 {% else %}
 <p>Your cart is empty. <a href="{% url 'menu' %}">Go to menu</a> to add dishes.</p>
 {% endif %}
