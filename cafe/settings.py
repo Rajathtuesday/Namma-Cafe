@@ -173,6 +173,8 @@ if os.environ.get("EMAIL_HOST"):
     
     
 HTTPS = os.environ.get("HTTPS") == "True"
+# Render talks to Django over http and puts "the visitor used https" in this header
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SESSION_COOKIE_SECURE = HTTPS
 CSRF_COOKIE_SECURE = HTTPS
 SECURE_SSL_REDIRECT = HTTPS
