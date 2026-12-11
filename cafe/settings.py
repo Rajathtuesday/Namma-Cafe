@@ -156,3 +156,24 @@ STORAGES ={
     "default" :{"BACKEND":"django.core.files.storage.FileSystemStorage"},
     "staticfiles" :{"BACKEND":"whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+if os.environ.get("EMAIL_HOST"):
+    MAILERS ={
+        "default" :{
+            "OPTIONS":{
+                "host": os.environ.get("EMAIL_HOST"),
+                "use_tls": os.environ.get("EMAIL_USE_TLS") == "True",
+                "port": int(os.environ.get("EMAIL_PORT", 587)),
+                "username": os.environ.get("EMAIL_HOST_USER"),
+                "password":os.environ.get("EMAIL_PASSWORD"),
+            },
+        },
+    }
+    
+    
+    
+HTTPS = os.environ.get("HTTPS") == "True"
+SESSION_COOKIE_SECURE = HTTPS
+CSRF_COOKIE_SECURE = HTTPS
+SECURE_SSL_REDIRECT = HTTPS
+SECURE_HSTS_SECONDS = 3800 if HTTPS else 0
