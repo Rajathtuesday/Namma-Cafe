@@ -1,1 +1,10 @@
 db.sqlite3
+.env
+
+media/
+staticfiles/
+__pycache__/
+*.pyc
+.coverage
+htmlcov/
+venv/
