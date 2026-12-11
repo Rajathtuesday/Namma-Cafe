@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
-
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -144,7 +143,7 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 
-# show every server error (500) in the termial also when the debug is false 
+# show every server error (500) in the terminal also when the debug is false 
 LOGGING = {
     "version":1,
     "disable_existing_loggers": False,

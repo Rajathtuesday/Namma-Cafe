@@ -1,0 +1,7 @@
+{% extends "order/base.html" %}
+{% block title %}400 Bad Request | {{ block.super }}{% endblock %}
+{% block content %}
+    <h1>Bad Request</h1>
+    <p>Something in that request did not look right.</p>
+    <p><a href="{% url 'menu' %}">Back to our menu</a></p>
+{% endblock %}
